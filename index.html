@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Tuition Hisab">
 <link rel="manifest" href="./tuition-manifest.webmanifest">
-<link rel="icon" href="./tuition-icon-192.png" type="image/png">
+<link rel="icon" href="./tuition-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./tuition-icon-192.png">
 <title>Tuition Hisab</title>
 <style>
@@ -40,6 +40,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 
 .mon{width:auto;min-width:170px}
 .grid{display:grid;gap:16px}
 .g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .g3{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
 .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
 .card{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
@@ -116,7 +117,7 @@ const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
 const ymOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
 const todayStr=()=>{const d=new Date();return ymOf(d)+'-'+pad(d.getDate())};
-let ui={view:'home',month:ymOf(new Date()),tid:null,auth:'login',photo:''};
+let ui={view:'home',month:ymOf(new Date()),tid:null,auth:'login',photo:'',resetUserId:null};
 const D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'৳'+(Math.round(n*100)/100).toLocaleString('en-US');
@@ -138,20 +139,38 @@ const rate=paid>0&&trips>0?paid/trips:t.fee/planned;
 return{att,pays,paid,trips,cost,rate,net:paid-cost,due:Math.max(0,t.fee-paid)};
 }
 function totals(m){
-const d=mine();let inc=0,trip=0;
-d.tuitions.forEach(t=>{const s=stats(t,m);inc+=s.paid;trip+=s.cost});
+const d=mine();let tuitionInc=0,trip=0;
+d.tuitions.forEach(t=>{const s=stats(t,m);tuitionInc+=s.paid;trip+=s.cost});
+const otherInc=sum((d.incomes||[]).filter(e=>e.date.startsWith(m)));
 const exp=sum(d.expenses.filter(e=>e.date.startsWith(m)));
-return{inc,trip,exp,net:inc-trip-exp};
+const inc=tuitionInc+otherInc;
+return{inc,tuitionInc,otherInc,trip,exp,net:inc-trip-exp};
 }
 function dailyRows(m){
 const d=mine(),map={};
 const get=k=>map[k]||(map[k]={inc:0,trip:0,exp:0});
 d.tuitions.forEach(t=>{const s=stats(t,m),costs=t.travelCosts&&t.travelCosts[m]||{};s.att.forEach(dt=>{const r=get(dt);r.inc+=s.rate;r.trip+=Number(costs[dt]??t.fare)})});
+(d.incomes||[]).filter(e=>e.date.startsWith(m)).forEach(e=>{get(e.date).inc+=Number(e.amount)});
 d.expenses.filter(e=>e.date.startsWith(m)).forEach(e=>{get(e.date).exp+=Number(e.amount)});
 return Object.keys(map).sort().map(k=>({date:k,...map[k]}));
 }
 
 function authView(){
+if(ui.auth==='reset'){
+const user=db.users.find(x=>x.id===ui.resetUserId),ready=!!user;
+return `<div class="auth"><div class="ab">
+<div class="brand" style="color:var(--p);margin-bottom:18px"><div class="logo" style="background:#eeebff">📒</div>Tuition Hisab</div>
+<h1>${ready?'Set a new password':'Forgot password?'}</h1>
+<p>${ready?'Enter your new password below':'Enter the phone number used when you created your account'}</p>
+<form onsubmit="return finishPasswordReset(event)">
+${ready?`<label>New password</label><input id="rn" type="password" placeholder="Minimum 6 characters" required>
+<label>Confirm new password</label><input id="rc" type="password" placeholder="Type it again" required>`:`<label>Registered phone number</label><input id="rp" type="tel" placeholder="01XXXXXXXXX" inputmode="numeric" required>`}
+<div class="err" id="er"></div>
+<button class="btn full">${ready?'Change password':'Continue'}</button>
+</form>
+<div class="sw"><a onclick="sw('login')">Back to login</a></div>
+</div></div>`;
+}
 const l=ui.auth==='login';
 return `<div class="auth"><div class="ab">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px">
@@ -168,11 +187,32 @@ ${l?'':`<label>Full name</label><input id="an" placeholder="Your name" required>
 <div class="err" id="er"></div>
 <button class="btn full">${l?'Login':'Sign up'}</button>
 </form>
+${l?'<div class="sw"><a onclick="startPasswordReset()">Forgot password?</a></div>':''}
 <div class="sw">${l?"Don't have an account? <a onclick=\"sw('signup')\">Sign up</a>":'Already registered? <a onclick="sw(\'login\')">Login</a>'}</div>
 </div></div>`;
 }
-function sw(m){ui.auth=m;render()}
+function sw(m){ui.auth=m;ui.resetUserId=null;render()}
+function startPasswordReset(){ui.auth='reset';ui.resetUserId=null;render()}
 function showErr(t){const e=$('#er');e.textContent=t;e.style.display='block'}
+function finishPasswordReset(ev){
+ev.preventDefault();
+if(!ui.resetUserId){
+const phone=$('#rp').value.trim();
+if(!/^01\d{9,12}$/.test(phone))return showErr('Enter the phone number used when you signed up'),false;
+const matches=db.users.filter(u=>u.phone===phone);
+if(!matches.length)return showErr('No account found with this phone number'),false;
+if(matches.length>1)return showErr('More than one account uses this number. Please use a unique phone number'),false;
+ui.resetUserId=matches[0].id;render();return false;
+}
+const pw=$('#rn').value,confirmPw=$('#rc').value;
+if(pw.length<6)return showErr('Password must be at least 6 characters'),false;
+if(pw!==confirmPw)return showErr('Passwords do not match'),false;
+const user=db.users.find(u=>u.id===ui.resetUserId);
+if(!user){ui.resetUserId=null;render();return false}
+user.pw=hsh(pw);save();ui.auth='login';ui.resetUserId=null;render();
+alert('Password changed. Please log in with your new password.');
+return false;
+}
 function doAuth(ev){
 ev.preventDefault();
 const email=$('#ae').value.trim().toLowerCase(),pw=$('#aw').value;
@@ -188,14 +228,14 @@ if(pw.length<6)return showErr('Password must be at least 6 characters'),false;
 if(db.users.some(x=>x.email===email))return showErr('This Gmail is already registered'),false;
 const id='u'+Date.now();
 db.users.push({id,name,email,phone,pw:hsh(pw)});
-db.data[id]={tuitions:[],expenses:[]};
+db.data[id]={tuitions:[],expenses:[],incomes:[]};
 db.session=id;save();ui.view='home';render();return false;
 }
 function logout(){db.session=null;save();ui.auth='login';render()}
 
 function shell(c){
 const u=me();
-const tabs=[['home','🏠 Tuitions'],['expenses','🧾 Expenses'],['summary','📊 Summary']];
+const tabs=[['home','🏠 Tuitions'],['expenses','🧾 Income & expenses'],['summary','📊 Summary']];
 return `<div class="top"><div class="wrap">
 <div class="brand"><div class="logo">📒</div>Tuition Hisab</div>
 <div class="usr"><span>👋 ${esc(u.name)}</span><button class="btn ghost sm" onclick="installApp()">Install App</button><button class="btn ghost sm" onclick="logout()">Logout</button></div>
@@ -210,8 +250,9 @@ function setMonth(v){if(v){ui.month=v;render()}}
 
 function homeView(){
 const d=mine(),t=totals(ui.month);
-return `<div class="grid g4" style="margin-bottom:20px">
-<div class="card stat" style="--c:#d9f7ef"><small>Salary received</small><b class="pos">${money(t.inc)}</b></div>
+return `<div class="grid g5" style="margin-bottom:20px">
+<div class="card stat" style="--c:#d9f7ef"><small>Tuition salary received</small><b class="pos">${money(t.tuitionInc)}</b></div>
+<div class="card stat" style="--c:#d9f7ef"><small>Other daily income</small><b class="pos">${money(t.otherInc)}</b></div>
 <div class="card stat" style="--c:#ffe9e4"><small>Travel cost</small><b class="neg">${money(t.trip)}</b></div>
 <div class="card stat" style="--c:#fff3d1"><small>Other expenses</small><b>${money(t.exp)}</b></div>
 <div class="card stat" style="--c:#eeebff"><small>Net balance</small><b>${sgn(t.net)}</b></div>
@@ -364,20 +405,39 @@ t.payments[ui.month].splice(i,1);save();render();
 
 function expView(){
 const d=mine(),m=ui.month;
-const list=d.expenses.filter(e=>e.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));
+const incomes=(d.incomes||[]).filter(e=>e.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));
+const expenses=d.expenses.filter(e=>e.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));
 const td=todayStr();
 return `<div class="grid g2">
+<div class="card"><h2>Add daily income</h2>
+<form onsubmit="return addIncome(event)">
+<label style="margin-top:0">Date</label><input id="idate" type="date" value="${td.startsWith(m)?td:m+'-01'}" required>
+<label>Amount (৳)</label><input id="iamount" type="number" min="1" step="0.01" required>
+<label>What for?</label><input id="inote" placeholder="Gift, side work, selling...">
+<button class="btn full">Add income</button></form></div>
 <div class="card"><h2>Add daily expense</h2>
 <form onsubmit="return addExp(event)">
 <label style="margin-top:0">Date</label><input id="ed" type="date" value="${td.startsWith(m)?td:m+'-01'}" required>
 <label>Amount (৳)</label><input id="ea" type="number" min="1" required>
 <label>What for?</label><input id="en" placeholder="Food, recharge, books...">
 <button class="btn full">Add expense</button></form></div>
-<div class="card"><h2>${monthLabel(m)} · Total ${money(sum(list))}</h2>
-${list.length?`<div class="tw"><table><tr><th>Date</th><th>Note</th><th>Amount</th><th></th></tr>
-${list.map(e=>`<tr><td>${e.date}</td><td>${esc(e.note)||'-'}</td><td><b>${money(e.amount)}</b></td><td><button class="btn red sm" onclick="delExp('${e.id}')">✕</button></td></tr>`).join('')}</table></div>`:'<div class="empty">No expense added this month</div>'}
+<div class="card"><h2>${monthLabel(m)} · Other income ${money(sum(incomes))}</h2>
+${incomes.length?`<div class="tw"><table><tr><th>Date</th><th>Note</th><th>Amount</th><th></th></tr>
+${incomes.map(e=>`<tr><td>${e.date}</td><td>${esc(e.note)||'-'}</td><td><b class="pos">${money(e.amount)}</b></td><td><button class="btn red sm" onclick="delIncome('${e.id}')">✕</button></td></tr>`).join('')}</table></div>`:'<div class="empty">No other income added this month</div>'}
+</div>
+<div class="card"><h2>${monthLabel(m)} · Expenses ${money(sum(expenses))}</h2>
+${expenses.length?`<div class="tw"><table><tr><th>Date</th><th>Note</th><th>Amount</th><th></th></tr>
+${expenses.map(e=>`<tr><td>${e.date}</td><td>${esc(e.note)||'-'}</td><td><b>${money(e.amount)}</b></td><td><button class="btn red sm" onclick="delExp('${e.id}')">✕</button></td></tr>`).join('')}</table></div>`:'<div class="empty">No expense added this month</div>'}
 </div></div>`;
 }
+function addIncome(ev){
+ev.preventDefault();
+const d=mine(),date=$('#idate').value;
+if(!d.incomes)d.incomes=[];
+d.incomes.push({id:'i'+Date.now(),date,amount:Number($('#iamount').value),note:$('#inote').value.trim()});
+ui.month=date.slice(0,7);save();render();return false;
+}
+function delIncome(id){const d=mine();d.incomes=(d.incomes||[]).filter(e=>e.id!==id);save();render()}
 function addExp(ev){
 ev.preventDefault();
 const date=$('#ed').value;
