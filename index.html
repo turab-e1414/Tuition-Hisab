@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6c5ce7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tuition Hisab">
+<link rel="manifest" href="./tuition-manifest.webmanifest">
+<link rel="icon" href="./tuition-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./tuition-icon-192.png">
+<title>Tuition Hisab</title>
+<style>
+:root{--p:#6c5ce7;--p2:#a29bfe;--bg:#f4f5fb;--card:#fff;--tx:#2d3436;--mut:#8a8fa3;--ok:#00b894;--bad:#e17055;--warn:#fdcb6e;--r:18px;--sh:0 8px 28px rgba(108,92,231,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+button{font:inherit;cursor:pointer;border:0}
+input,select,textarea{font:inherit;width:100%;padding:12px 14px;border:1.5px solid #e3e5f0;border-radius:12px;background:#fff;outline:0;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--p);box-shadow:0 0 0 4px rgba(108,92,231,.12)}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 6px}
+.wrap{max-width:1050px;margin:0 auto;padding:0 18px}
+.top{background:linear-gradient(135deg,var(--p),#8e7bff);color:#fff;padding:18px 0 70px}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:20px}
+.usr{display:flex;align-items:center;gap:10px;font-size:14px}
+.btn{padding:11px 20px;border-radius:12px;font-weight:600;background:var(--p);color:#fff;transition:.2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(108,92,231,.35)}
+.btn.ghost{background:rgba(255,255,255,.18);color:#fff}
+.btn.light{background:#eeebff;color:var(--p)}
+.btn.red{background:#ffe9e4;color:var(--bad)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn.full{width:100%;margin-top:18px}
+.main{margin-top:-48px;padding-bottom:90px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--card);padding:12px;border-radius:var(--r);box-shadow:var(--sh);margin-bottom:20px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{padding:10px 16px;border-radius:12px;background:transparent;color:var(--mut);font-weight:600}
+.tab.on{background:var(--p);color:#fff}
+.mon{width:auto;min-width:170px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.card{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.stat{position:relative;overflow:hidden}
+.stat small{color:var(--mut);font-weight:600;font-size:13px}
+.stat b{display:block;font-size:26px;margin-top:6px}
+.stat:before{content:"";position:absolute;right:-20px;top:-20px;width:80px;height:80px;border-radius:50%;background:var(--c,#eeebff);opacity:.7}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+h2{font-size:19px;margin:6px 0 14px}
+.tc{cursor:pointer;transition:.25s;display:flex;flex-direction:column;gap:12px}
+.tc:hover{transform:translateY(-4px)}
+.th{display:flex;gap:14px;align-items:center}
+.av{width:64px;height:64px;border-radius:18px;object-fit:cover;background:linear-gradient(135deg,var(--p2),var(--p));color:#fff;display:grid;place-items:center;font-size:26px;font-weight:700;flex:none}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{padding:4px 10px;border-radius:20px;background:#eeebff;color:var(--p);font-size:12px;font-weight:600}
+.chip.g{background:#d9f7ef;color:var(--ok)}.chip.y{background:#fff3d1;color:#b88a00}.chip.r{background:#ffe9e4;color:var(--bad)}
+.row{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.row span:first-child{color:var(--mut)}
+.add{border:2px dashed #cfc9ff;background:transparent;box-shadow:none;display:grid;place-items:center;min-height:190px;color:var(--p);font-weight:700;cursor:pointer}
+.add i{font-style:normal;font-size:38px;display:block;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .h{text-align:center;font-size:12px;font-weight:700;color:var(--mut);padding:4px}
+.cd{aspect-ratio:1;border-radius:12px;background:#f4f5fb;display:grid;place-items:center;font-weight:600;cursor:pointer;position:relative;transition:.15s}
+.cd:hover{background:#e6e2ff}
+.cd.sch{outline:2px dashed var(--p2)}
+.cd.on{background:var(--ok);color:#fff}
+.cd.tod{box-shadow:inset 0 0 0 2px var(--p)}
+.cd.e{background:transparent;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.5px;padding:10px 8px}
+td{padding:11px 8px;border-top:1px solid #f0f1f7}
+.tw{overflow-x:auto}
+.ov{position:fixed;inset:0;background:rgba(30,25,70,.5);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto;z-index:50}
+.ov.on{display:flex}
+.md{background:#fff;border-radius:22px;padding:26px;width:100%;max-width:520px;animation:up .25s}
+@keyframes up{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.dg{display:flex;gap:6px;flex-wrap:wrap}
+.dg label{margin:0;display:block}
+.dg input{display:none}
+.dg span{display:block;padding:9px 13px;border-radius:12px;background:#f4f5fb;font-weight:600;color:var(--mut);cursor:pointer;font-size:13px}
+.dg input:checked+span{background:var(--p);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,var(--p),#8e7bff 55%,#b4a8ff)}
+.ab{background:#fff;border-radius:26px;padding:34px;width:100%;max-width:430px;box-shadow:0 30px 70px rgba(30,20,100,.35)}
+.ab h1{font-size:26px;margin-bottom:4px}
+.ab p{color:var(--mut);font-size:14px}
+.sw{text-align:center;margin-top:18px;font-size:14px;color:var(--mut)}
+.sw a{color:var(--p);font-weight:700;cursor:pointer}
+.err{background:#ffe9e4;color:var(--bad);padding:10px 14px;border-radius:12px;font-size:13px;margin-top:14px;display:none}
+.empty{text-align:center;color:var(--mut);padding:24px;font-size:14px}
+.back{background:#eeebff;color:var(--p);padding:9px 15px;border-radius:12px;font-weight:600;margin-bottom:16px}
+.pl{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #f0f1f7;font-size:14px}
+@media(max-width:560px){
+.wrap{padding:0 12px}
+.card{padding:16px}
+.g3,.g2{grid-template-columns:minmax(0,1fr)}
+.two{grid-template-columns:1fr}
+.stat b{font-size:22px}
+.tab{padding:9px 12px;font-size:14px}
+.ov{padding:16px 10px}
+.md{padding:20px}
+.ab{padding:26px 20px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="ov" id="ov"><div class="md" id="md"></div></div>
+<script>
+const K='tuitionHisabV1';
+let db=JSON.parse(localStorage.getItem(K)||'{"users":[],"session":null,"data":{}}');
+const save=()=>localStorage.setItem(K,JSON.stringify(db));
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const ymOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const todayStr=()=>{const d=new Date();return ymOf(d)+'-'+pad(d.getDate())};
+let ui={view:'home',month:ymOf(new Date()),tid:null,auth:'login',photo:''};
+const D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'৳'+(Math.round(n*100)/100).toLocaleString('en-US');
+const sgn=n=>`<span class="${n>=0?'pos':'neg'}">${n<0?'-':''}${money(Math.abs(n))}</span>`;
+const hsh=s=>{let x=5381;for(const c of s)x=((x<<5)+x+c.charCodeAt(0))>>>0;return x.toString(36)};
+const me=()=>db.users.find(u=>u.id===db.session);
+const mine=()=>db.data[db.session];
+const sum=a=>a.reduce((s,x)=>s+Number(x.amount),0);
+const monthLabel=m=>{const[y,mo]=m.split('-');return new Date(y,mo-1,1).toLocaleString('en-US',{month:'long',year:'numeric'})};
+const daysIn=m=>{const[y,mo]=m.split('-');return new Date(y,mo,0).getDate()};
+
+function stats(t,m){
+const att=t.attendance[m]||[],pays=t.payments[m]||[];
+const paid=sum(pays),trips=att.length;
+const costs=t.travelCosts&&t.travelCosts[m]||{};
+const cost=att.reduce((total,date)=>total+Number(costs[date]??t.fare),0);
+const planned=Math.max(1,t.days.length*4);
+const rate=paid>0&&trips>0?paid/trips:t.fee/planned;
+return{att,pays,paid,trips,cost,rate,net:paid-cost,due:Math.max(0,t.fee-paid)};
+}
+function totals(m){
+const d=mine();let inc=0,trip=0;
+d.tuitions.forEach(t=>{const s=stats(t,m);inc+=s.paid;trip+=s.cost});
+const exp=sum(d.expenses.filter(e=>e.date.startsWith(m)));
+return{inc,trip,exp,net:inc-trip-exp};
+}
+function dailyRows(m){
+const d=mine(),map={};
+const get=k=>map[k]||(map[k]={inc:0,trip:0,exp:0});
+d.tuitions.forEach(t=>{const s=stats(t,m),costs=t.travelCosts&&t.travelCosts[m]||{};s.att.forEach(dt=>{const r=get(dt);r.inc+=s.rate;r.trip+=Number(costs[dt]??t.fare)})});
+d.expenses.filter(e=>e.date.startsWith(m)).forEach(e=>{get(e.date).exp+=Number(e.amount)});
+return Object.keys(map).sort().map(k=>({date:k,...map[k]}));
+}
+
+function authView(){
+const l=ui.auth==='login';
+return `<div class="auth"><div class="ab">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px">
+<div class="brand" style="color:var(--p)"><div class="logo" style="background:#eeebff">📒</div>Tuition Hisab</div>
+<button type="button" class="btn light sm" onclick="installApp()">Install App</button>
+</div>
+<h1>${l?'Welcome back':'Create account'}</h1>
+<p>${l?'Login to manage your tuitions':'Sign up to start tracking your tuition income'}</p>
+<form onsubmit="return doAuth(event)">
+${l?'':`<label>Full name</label><input id="an" placeholder="Your name" required>
+<label>Phone number</label><input id="ap" placeholder="01XXXXXXXXX" inputmode="numeric" required>`}
+<label>Gmail</label><input id="ae" type="email" placeholder="example@gmail.com" required>
+<label>Password</label><input id="aw" type="password" placeholder="Minimum 6 characters" required>
+<div class="err" id="er"></div>
+<button class="btn full">${l?'Login':'Sign up'}</button>
+</form>
+<div class="sw">${l?"Don't have an account? <a onclick=\"sw('signup')\">Sign up</a>":'Already registered? <a onclick="sw(\'login\')">Login</a>'}</div>
+</div></div>`;
+}
+function sw(m){ui.auth=m;render()}
+function showErr(t){const e=$('#er');e.textContent=t;e.style.display='block'}
+function doAuth(ev){
+ev.preventDefault();
+const email=$('#ae').value.trim().toLowerCase(),pw=$('#aw').value;
+if(ui.auth==='login'){
+const u=db.users.find(x=>x.email===email&&x.pw===hsh(pw));
+if(!u){showErr('Incorrect Gmail or password');return false}
+db.session=u.id;save();ui.view='home';render();return false;
+}
+const name=$('#an').value.trim(),phone=$('#ap').value.trim();
+if(!/^[a-z0-9._%+-]+@gmail\.com$/.test(email))return showErr('Enter a valid Gmail address (example@gmail.com)'),false;
+if(!/^01\d{9,12}$/.test(phone))return showErr('Phone must start with 01 and have at least 11 digits'),false;
+if(pw.length<6)return showErr('Password must be at least 6 characters'),false;
+if(db.users.some(x=>x.email===email))return showErr('This Gmail is already registered'),false;
+const id='u'+Date.now();
+db.users.push({id,name,email,phone,pw:hsh(pw)});
+db.data[id]={tuitions:[],expenses:[]};
+db.session=id;save();ui.view='home';render();return false;
+}
+function logout(){db.session=null;save();ui.auth='login';render()}
+
+function shell(c){
+const u=me();
+const tabs=[['home','🏠 Tuitions'],['expenses','🧾 Expenses'],['summary','📊 Summary']];
+return `<div class="top"><div class="wrap">
+<div class="brand"><div class="logo">📒</div>Tuition Hisab</div>
+<div class="usr"><span>👋 ${esc(u.name)}</span><button class="btn ghost sm" onclick="installApp()">Install App</button><button class="btn ghost sm" onclick="logout()">Logout</button></div>
+</div></div>
+<div class="wrap main">
+<div class="bar"><div class="tabs">${tabs.map(t=>`<button class="tab ${ui.view===t[0]||(ui.view==='tuition'&&t[0]==='home')?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}</div>
+<input class="mon" type="month" value="${ui.month}" onchange="setMonth(this.value)"></div>
+${c}</div>`;
+}
+function go(v){ui.view=v;render()}
+function setMonth(v){if(v){ui.month=v;render()}}
+
+function homeView(){
+const d=mine(),t=totals(ui.month);
+return `<div class="grid g4" style="margin-bottom:20px">
+<div class="card stat" style="--c:#d9f7ef"><small>Salary received</small><b class="pos">${money(t.inc)}</b></div>
+<div class="card stat" style="--c:#ffe9e4"><small>Travel cost</small><b class="neg">${money(t.trip)}</b></div>
+<div class="card stat" style="--c:#fff3d1"><small>Other expenses</small><b>${money(t.exp)}</b></div>
+<div class="card stat" style="--c:#eeebff"><small>Net balance</small><b>${sgn(t.net)}</b></div>
+</div>
+<h2>My Tuitions · ${monthLabel(ui.month)}</h2>
+<div class="grid g3">
+${d.tuitions.map(x=>{const s=stats(x,ui.month);return `<div class="card tc" onclick="openT('${x.id}')">
+<div class="th">${x.photo?`<img class="av" src="${x.photo}">`:`<div class="av">${esc(x.name[0]||'?').toUpperCase()}</div>`}
+<div><b style="font-size:17px">${esc(x.name)}</b><div style="color:var(--mut);font-size:13px">${x.time?'🕒 '+esc(x.time):''}</div></div></div>
+<div class="chips">${x.days.map(i=>`<span class="chip">${D[i]}</span>`).join('')}<span class="chip y">${x.days.length}/week</span></div>
+<div class="row"><span>Days attended</span><b>${s.trips}</b></div>
+<div class="row"><span>Monthly fee</span><b>${money(x.fee)}</b></div>
+<div class="row"><span>Received</span><b class="pos">${money(s.paid)}</b></div>
+<div class="row"><span>Due</span><b class="${s.due>0?'neg':'pos'}">${money(s.due)}</b></div>
+</div>`}).join('')}
+<div class="card add" onclick="tForm()"><div><i>＋</i>Add Tuition</div></div>
+</div>`;
+}
+
+function tForm(id){
+const t=id?mine().tuitions.find(x=>x.id===id):null;
+ui.photo=t?t.photo:'';
+$('#md').innerHTML=`<h2>${t?'Edit':'Add'} Tuition</h2>
+<form onsubmit="return saveT(event,'${id||''}')">
+<div style="display:flex;gap:14px;align-items:center;margin-bottom:6px">
+<div id="pv" class="av">${t&&t.photo?`<img class="av" src="${t.photo}">`:'📷'}</div>
+<div style="flex:1"><label style="margin-top:0">Student photo</label><input type="file" accept="image/*" onchange="pickPhoto(this)"></div></div>
+<label>Student name</label><input id="tn" value="${esc(t?t.name:'')}" required>
+<label>Days of teaching</label>
+<div class="dg">${D.map((n,i)=>`<label><input type="checkbox" name="dy" value="${i}" ${t&&t.days.includes(i)?'checked':''}><span>${n}</span></label>`).join('')}</div>
+<div class="two"><div><label>Time</label><input id="tt" type="time" value="${t?t.time:''}"></div>
+<div><label>Monthly payment (৳)</label><input id="tf" type="number" min="0" value="${t?t.fee:''}" required></div></div>
+<label>Travel fare per visit (৳)</label><input id="tr" type="number" min="0" value="${t?t.fare:''}" required>
+<div style="display:flex;gap:10px;margin-top:20px"><button type="button" class="btn light" style="flex:1" onclick="closeM()">Cancel</button><button class="btn" style="flex:1">Save</button></div>
+</form>`;
+$('#ov').classList.add('on');
+}
+function pickPhoto(inp){
+const f=inp.files[0];if(!f)return;
+const r=new FileReader();
+r.onload=()=>{const im=new Image();im.onload=()=>{
+const c=document.createElement('canvas'),s=Math.min(1,320/Math.max(im.width,im.height));
+c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ui.photo=c.toDataURL('image/jpeg',.8);
+$('#pv').innerHTML=`<img class="av" src="${ui.photo}">`;
+};im.src=r.result};
+r.readAsDataURL(f);
+}
+function saveT(ev,id){
+ev.preventDefault();
+const days=[...document.querySelectorAll('input[name=dy]:checked')].map(x=>Number(x.value));
+if(!days.length){alert('Select at least one teaching day');return false}
+const o={name:$('#tn').value.trim(),days,time:$('#tt').value,fee:Number($('#tf').value),fare:Number($('#tr').value),photo:ui.photo};
+const list=mine().tuitions;
+if(id){Object.assign(list.find(x=>x.id===id),o)}
+else list.push({id:'t'+Date.now(),...o,attendance:{},payments:{}});
+save();closeM();render();return false;
+}
+function closeM(){$('#ov').classList.remove('on')}
+function openT(id){ui.tid=id;ui.view='tuition';render()}
+function delT(id){
+if(!confirm('Delete this tuition and all its records?'))return;
+const d=mine();d.tuitions=d.tuitions.filter(x=>x.id!==id);save();ui.view='home';render();
+}
+
+function tuitionView(){
+const t=mine().tuitions.find(x=>x.id===ui.tid);
+if(!t){ui.view='home';return homeView()}
+const m=ui.month,s=stats(t,m),[y,mo]=m.split('-').map(Number);
+const first=new Date(y,mo-1,1).getDay(),n=daysIn(m),td=todayStr();
+let cells=D.map(x=>`<div class="h">${x}</div>`).join('')+'<div class="cd e"></div>'.repeat(first);
+for(let i=1;i<=n;i++){
+const ds=`${m}-${pad(i)}`,wd=new Date(y,mo-1,i).getDay();
+cells+=`<div class="cd ${t.days.includes(wd)?'sch':''} ${s.att.includes(ds)?'on':''} ${ds===td?'tod':''}" onclick="editDay('${t.id}','${ds}')">${i}</div>`;
+}
+const perDayNet=s.rate-t.fare;
+return `<button class="back" onclick="go('home')">← Back</button>
+<div class="card" style="margin-bottom:18px"><div class="th">
+${t.photo?`<img class="av" style="width:84px;height:84px" src="${t.photo}">`:`<div class="av" style="width:84px;height:84px;font-size:34px">${esc(t.name[0]).toUpperCase()}</div>`}
+<div style="flex:1"><b style="font-size:22px">${esc(t.name)}</b>
+<div class="chips" style="margin-top:8px">${t.days.map(i=>`<span class="chip">${D[i]}</span>`).join('')}<span class="chip y">${t.days.length} days/week</span>${t.time?`<span class="chip g">🕒 ${esc(t.time)}</span>`:''}</div>
+<div style="color:var(--mut);font-size:13px;margin-top:8px">Fee ${money(t.fee)}/month · Fare ${money(t.fare)}/visit</div></div>
+<div style="display:flex;gap:8px;flex-direction:column"><button class="btn light sm" onclick="tForm('${t.id}')">Edit</button><button class="btn red sm" onclick="delT('${t.id}')">Delete</button></div>
+</div></div>
+<div class="grid g4" style="margin-bottom:18px">
+<div class="card stat" style="--c:#d9f7ef"><small>Days attended</small><b>${s.trips}</b></div>
+<div class="card stat" style="--c:#ffe9e4"><small>Travel cost</small><b class="neg">${money(s.cost)}</b></div>
+<div class="card stat" style="--c:#eeebff"><small>Received</small><b class="pos">${money(s.paid)}</b></div>
+<div class="card stat" style="--c:#fff3d1"><small>Net after travel</small><b>${sgn(s.net)}</b></div>
+</div>
+<div class="grid g2">
+<div class="card"><h2>Attendance · ${monthLabel(m)}</h2>
+<div style="font-size:12px;color:var(--mut);margin-bottom:10px">Tap a date to mark attendance and set travel cost. Dashed = scheduled day.</div>
+<div class="cal">${cells}</div></div>
+<div style="display:grid;gap:16px;align-content:start">
+<div class="card"><h2>Income per day</h2>
+<div class="row" style="margin-bottom:8px"><span>Earning per visit</span><b>${money(s.rate)}</b></div>
+<div class="row" style="margin-bottom:8px"><span>Default travel per visit</span><b>${money(t.fare)}</b></div>
+<div class="row"><span>Net per visit at default fare</span><b>${sgn(perDayNet)}</b></div></div>
+<div class="card"><h2>Salary payments</h2>
+<form onsubmit="return addPay(event,'${t.id}')" class="two" style="align-items:end">
+<div><label style="margin-top:0">Date</label><input id="pd" type="date" value="${td.startsWith(m)?td:m+'-01'}" required></div>
+<div><label style="margin-top:0">Amount</label><input id="pa" type="number" min="1" required></div>
+<button class="btn" style="grid-column:1/-1">Add payment</button></form>
+<div style="margin-top:14px">${s.pays.length?s.pays.map((p,i)=>`<div class="pl"><span>${p.date}</span><b>${money(p.amount)}</b><button class="btn red sm" onclick="delPay('${t.id}',${i})">✕</button></div>`).join(''):'<div class="empty">No payment this month</div>'}</div>
+<div class="row" style="margin-top:10px"><span>Due</span><b class="${s.due>0?'neg':'pos'}">${money(s.due)}</b></div></div>
+</div></div>`;
+}
+function editDay(id,ds){
+const t=mine().tuitions.find(x=>x.id===id),m=ds.slice(0,7);
+const attended=(t.attendance[m]||[]).includes(ds);
+const cost=t.travelCosts&&t.travelCosts[m]&&t.travelCosts[m][ds]!==undefined?t.travelCosts[m][ds]:t.fare;
+$('#md').innerHTML=`<h2>${attended?'Edit':'Add'} attendance · ${ds}</h2>
+<form onsubmit="return saveDay(event,'${id}','${ds}')">
+<label>Travel cost for this date (৳)</label><input id="dc" type="number" min="0" step="0.01" value="${cost}" required>
+<div style="display:flex;gap:10px;margin-top:20px">
+<button type="button" class="btn light" style="flex:1" onclick="closeM()">Cancel</button>
+${attended?`<button type="button" class="btn red" style="flex:1" onclick="delDay('${id}','${ds}')">Delete date</button>`:''}
+<button class="btn" style="flex:1">Save</button></div></form>`;
+$('#ov').classList.add('on');
+}
+function saveDay(ev,id,ds){
+ev.preventDefault();
+const t=mine().tuitions.find(x=>x.id===id),m=ds.slice(0,7);
+const attendance=t.attendance[m]=t.attendance[m]||[];
+if(!attendance.includes(ds))attendance.push(ds);
+if(!t.travelCosts)t.travelCosts={};
+if(!t.travelCosts[m])t.travelCosts[m]={};
+t.travelCosts[m][ds]=Number($('#dc').value);
+save();closeM();render();return false;
+}
+function delDay(id,ds){
+const t=mine().tuitions.find(x=>x.id===id),m=ds.slice(0,7);
+t.attendance[m]=(t.attendance[m]||[]).filter(date=>date!==ds);
+if(t.travelCosts&&t.travelCosts[m])delete t.travelCosts[m][ds];
+save();closeM();render();
+}
+function addPay(ev,id){
+ev.preventDefault();
+const t=mine().tuitions.find(x=>x.id===id),m=ui.month;
+const date=$('#pd').value;
+const key=date.slice(0,7);
+(t.payments[key]=t.payments[key]||[]).push({date,amount:Number($('#pa').value)});
+ui.month=key;save();render();return false;
+}
+function delPay(id,i){
+const t=mine().tuitions.find(x=>x.id===id);
+t.payments[ui.month].splice(i,1);save();render();
+}
+
+function expView(){
+const d=mine(),m=ui.month;
+const list=d.expenses.filter(e=>e.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));
+const td=todayStr();
+return `<div class="grid g2">
+<div class="card"><h2>Add daily expense</h2>
+<form onsubmit="return addExp(event)">
+<label style="margin-top:0">Date</label><input id="ed" type="date" value="${td.startsWith(m)?td:m+'-01'}" required>
+<label>Amount (৳)</label><input id="ea" type="number" min="1" required>
+<label>What for?</label><input id="en" placeholder="Food, recharge, books...">
+<button class="btn full">Add expense</button></form></div>
+<div class="card"><h2>${monthLabel(m)} · Total ${money(sum(list))}</h2>
+${list.length?`<div class="tw"><table><tr><th>Date</th><th>Note</th><th>Amount</th><th></th></tr>
+${list.map(e=>`<tr><td>${e.date}</td><td>${esc(e.note)||'-'}</td><td><b>${money(e.amount)}</b></td><td><button class="btn red sm" onclick="delExp('${e.id}')">✕</button></td></tr>`).join('')}</table></div>`:'<div class="empty">No expense added this month</div>'}
+</div></div>`;
+}
+function addExp(ev){
+ev.preventDefault();
+const date=$('#ed').value;
+mine().expenses.push({id:'e'+Date.now(),date,amount:Number($('#ea').value),note:$('#en').value.trim()});
+ui.month=date.slice(0,7);save();render();return false;
+}
+function delExp(id){const d=mine();d.expenses=d.expenses.filter(e=>e.id!==id);save();render()}
+
+function sumView(){
+const m=ui.month,t=totals(m),rows=dailyRows(m);
+const incDays=rows.filter(r=>r.inc>0).length;
+const avgInc=incDays?rows.reduce((s,r)=>s+r.inc,0)/incDays:0;
+const avgExp=(t.exp+t.trip)/daysIn(m);
+return `<div class="grid g4" style="margin-bottom:20px">
+<div class="card stat" style="--c:#d9f7ef"><small>Total income</small><b class="pos">${money(t.inc)}</b></div>
+<div class="card stat" style="--c:#ffe9e4"><small>Total spent</small><b class="neg">${money(t.trip+t.exp)}</b></div>
+<div class="card stat" style="--c:#eeebff"><small>Avg daily income</small><b>${money(avgInc)}</b></div>
+<div class="card stat" style="--c:#fff3d1"><small>Avg daily spending</small><b>${money(avgExp)}</b></div>
+</div>
+<div class="card"><h2>${monthLabel(m)} · Final balance ${sgn(t.net)}</h2>
+${rows.length?`<div class="tw"><table><tr><th>Date</th><th>Income</th><th>Travel</th><th>Expense</th><th>Balance</th></tr>
+${rows.map(r=>`<tr><td>${r.date}</td><td class="pos">${money(r.inc)}</td><td>${money(r.trip)}</td><td>${money(r.exp)}</td><td>${sgn(r.inc-r.trip-r.exp)}</td></tr>`).join('')}</table></div>`:'<div class="empty">No data for this month</div>'}
+</div>`;
+}
+
+function render(){
+const a=$('#app');
+if(!me()){a.innerHTML=authView();return}
+const v=ui.view;
+a.innerHTML=shell(v==='tuition'?tuitionView():v==='expenses'?expView():v==='summary'?sumView():homeView());
+}
+let installPrompt=null;
+async function installApp(){
+if(installPrompt){
+const prompt=installPrompt;
+installPrompt=null;
+await prompt.prompt();
+await prompt.userChoice;
+return;
+}
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+alert(ios?'To install: tap Share, then Add to Home Screen.':'To install: open this page in Chrome or Edge and choose Install app or Add to Home screen. The page must be hosted over HTTPS.');
+}
+window.addEventListener('beforeinstallprompt',event=>{
+event.preventDefault();
+installPrompt=event;
+});
+window.addEventListener('appinstalled',()=>{installPrompt=null});
+if(location.protocol!=='file:'&&'serviceWorker' in navigator){
+navigator.serviceWorker.register('./tuition-sw.js').catch(error=>console.error('Tuition Hisab offline setup failed:',error));
+}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeM()});
+render();
+</script>
+</body>
+</html>
