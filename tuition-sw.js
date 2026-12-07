@@ -5,7 +5,6 @@ const APP_FILES = [
   './',
   './index.html',
   './tuition-manifest.webmanifest',
-  './tuition-icon.svg',
   './tuition-icon-192.png',
   './tuition-icon-512.png'
 ];
