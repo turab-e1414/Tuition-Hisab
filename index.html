@@ -37,6 +37,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tab{padding:10px 16px;border-radius:12px;background:transparent;color:var(--mut);font-weight:600}
 .tab.on{background:var(--p);color:#fff}
+.tab-short,.install-compact{display:none}
 .mon{width:auto;min-width:170px}
 .grid{display:grid;gap:16px}
 .g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
@@ -83,8 +84,9 @@ td{padding:11px 8px;border-top:1px solid #f0f1f7}
 .dg span{display:block;padding:9px 13px;border-radius:12px;background:#f4f5fb;font-weight:600;color:var(--mut);cursor:pointer;font-size:13px}
 .dg input:checked+span{background:var(--p);color:#fff}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,var(--p),#8e7bff 55%,#b4a8ff)}
+.auth{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,var(--p),#8e7bff 55%,#b4a8ff)}
 .ab{background:#fff;border-radius:26px;padding:34px;width:100%;max-width:430px;box-shadow:0 30px 70px rgba(30,20,100,.35)}
+.auth-brand-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px}
 .ab h1{font-size:26px;margin-bottom:4px}
 .ab p{color:var(--mut);font-size:14px}
 .sw{text-align:center;margin-top:18px;font-size:14px;color:var(--mut)}
@@ -95,14 +97,41 @@ td{padding:11px 8px;border-top:1px solid #f0f1f7}
 .pl{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #f0f1f7;font-size:14px}
 @media(max-width:560px){
 .wrap{padding:0 12px}
-.card{padding:16px}
+.top{padding:14px 0 58px}
+.top .wrap{align-items:flex-start}
+.top .brand{font-size:19px;white-space:nowrap}
+.top .logo{width:34px;height:34px}
+.usr{width:100%;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.usr>span{flex:1;overflow-wrap:anywhere}
+.usr .btn{flex:0 0 auto;padding:8px 10px;min-height:40px}
+.main{margin-top:-40px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.bar{position:sticky;top:env(safe-area-inset-top);z-index:10;align-items:stretch;gap:8px;padding:10px;margin-bottom:14px;border-radius:16px}
+.tabs{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-height:42px;padding:8px 7px;font-size:12px;white-space:nowrap}
+.tab-wide,.install-full{display:none}
+.tab-short,.install-compact{display:inline}
+.mon{width:100%;min-width:0;height:44px}
+.grid{gap:12px}
+.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3,.g2{grid-template-columns:minmax(0,1fr)}
+.card{padding:14px;border-radius:16px}
+.stat small{font-size:12px;line-height:1.35}
+.stat b{font-size:clamp(17px,5vw,21px);overflow-wrap:anywhere}
+h2{font-size:18px}
+.th{gap:10px}
+.cal{gap:4px}
+.cal .h{padding:3px 1px;font-size:11px}
+.cd{border-radius:8px;font-size:14px}
+.tw table{min-width:520px}
 .two{grid-template-columns:1fr}
-.stat b{font-size:22px}
-.tab{padding:9px 12px;font-size:14px}
-.ov{padding:16px 10px}
-.md{padding:20px}
-.ab{padding:26px 20px}
+.ov{padding:max(12px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom))}
+.md{padding:18px;border-radius:18px}
+.ab{padding:24px 18px;border-radius:22px}
+.auth-brand-row .brand{font-size:17px;gap:7px;white-space:nowrap}
+.auth-brand-row .logo{width:32px;height:32px;font-size:17px}
+.auth-brand-row .btn{padding:8px 9px;white-space:nowrap}
+input,select,textarea{min-height:46px}
 }
 </style>
 </head>
@@ -173,9 +202,9 @@ ${ready?`<label>New password</label><input id="rn" type="password" placeholder="
 }
 const l=ui.auth==='login';
 return `<div class="auth"><div class="ab">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px">
+<div class="auth-brand-row">
 <div class="brand" style="color:var(--p)"><div class="logo" style="background:#eeebff">📒</div>Tuition Hisab</div>
-<button type="button" class="btn light sm" onclick="installApp()">Install App</button>
+<button type="button" class="btn light sm" onclick="installApp()"><span class="install-full">Install App</span><span class="install-compact">Install</span></button>
 </div>
 <h1>${l?'Welcome back':'Create account'}</h1>
 <p>${l?'Login to manage your tuitions':'Sign up to start tracking your tuition income'}</p>
@@ -235,13 +264,13 @@ function logout(){db.session=null;save();ui.auth='login';render()}
 
 function shell(c){
 const u=me();
-const tabs=[['home','🏠 Tuitions'],['expenses','🧾 Income & expenses'],['summary','📊 Summary']];
+const tabs=[['home','🏠 Tuitions','🏠 Home'],['expenses','🧾 Income & expenses','🧾 Money'],['summary','📊 Summary','📊 Summary']];
 return `<div class="top"><div class="wrap">
 <div class="brand"><div class="logo">📒</div>Tuition Hisab</div>
-<div class="usr"><span>👋 ${esc(u.name)}</span><button class="btn ghost sm" onclick="installApp()">Install App</button><button class="btn ghost sm" onclick="logout()">Logout</button></div>
+<div class="usr"><span>👋 ${esc(u.name)}</span><button class="btn ghost sm" onclick="installApp()"><span class="install-full">Install App</span><span class="install-compact">Install</span></button><button class="btn ghost sm" onclick="logout()">Logout</button></div>
 </div></div>
 <div class="wrap main">
-<div class="bar"><div class="tabs">${tabs.map(t=>`<button class="tab ${ui.view===t[0]||(ui.view==='tuition'&&t[0]==='home')?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}</div>
+<div class="bar"><div class="tabs">${tabs.map(t=>`<button class="tab ${ui.view===t[0]||(ui.view==='tuition'&&t[0]==='home')?'on':''}" onclick="go('${t[0]}')"><span class="tab-wide">${t[1]}</span><span class="tab-short">${t[2]}</span></button>`).join('')}</div>
 <input class="mon" type="month" value="${ui.month}" onchange="setMonth(this.value)"></div>
 ${c}</div>`;
 }
