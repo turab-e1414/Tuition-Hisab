@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'tuition-hisab-v1';
+const CACHE_NAME = 'tuition-hisab-v2';
 
 const APP_FILES = [
   './',
