@@ -25,6 +25,12 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 
 .brand{font-size:22px;font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:10px}
 .logo{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:20px}
 .usr{display:flex;align-items:center;gap:10px;font-size:14px}
+.profile-chip{display:flex;align-items:center;gap:9px;min-width:0;border-radius:16px;padding:5px 8px 5px 5px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;text-align:left}
+.profile-chip:hover{background:rgba(255,255,255,.22)}
+.profile-chip .profile-photo{width:42px;height:42px;border-radius:13px;object-fit:cover;background:#fff;color:var(--p);display:grid;place-items:center;font-size:18px;font-weight:800;flex:none}
+.profile-copy{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.profile-copy b{font-size:13px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-copy span{font-size:12px;opacity:.9;margin-top:3px;direction:ltr}
 .btn{padding:11px 20px;border-radius:12px;font-weight:600;background:var(--p);color:#fff;transition:.2s}
 .btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(108,92,231,.35)}
 .btn.ghost{background:rgba(255,255,255,.18);color:#fff}
@@ -102,7 +108,8 @@ td{padding:11px 8px;border-top:1px solid #f0f1f7}
 .top .brand{font-size:19px;white-space:nowrap}
 .top .logo{width:34px;height:34px}
 .usr{width:100%;justify-content:space-between;flex-wrap:wrap;gap:8px}
-.usr>span{flex:1;overflow-wrap:anywhere}
+.profile-chip{flex:1;max-width:220px}
+.profile-copy b{max-width:140px}
 .usr .btn{flex:0 0 auto;padding:8px 10px;min-height:40px}
 .main{margin-top:-40px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .bar{position:sticky;top:env(safe-area-inset-top);z-index:10;align-items:stretch;gap:8px;padding:10px;margin-bottom:14px;border-radius:16px}
@@ -140,8 +147,52 @@ input,select,textarea{min-height:46px}
 <div class="ov" id="ov"><div class="md" id="md"></div></div>
 <script>
 const K='tuitionHisabV1';
-let db=JSON.parse(localStorage.getItem(K)||'{"users":[],"session":null,"data":{}}');
-const save=()=>localStorage.setItem(K,JSON.stringify(db));
+const LEGACY_KEYS=[K,K+'-latest-backup','tuitionHisab','tuition-hisab'];
+let db=null;
+for(const key of LEGACY_KEYS){
+const stored=localStorage.getItem(key);
+if(!stored)continue;
+try{
+const parsed=JSON.parse(stored);
+if(parsed&&Array.isArray(parsed.users)&&parsed.data){
+db=parsed;
+if(key!==K)localStorage.setItem(K,stored);
+break;
+}
+}catch(error){console.error('Saved Tuition Hisab data could not be read:',error)}
+}
+db=db||{"users":[],"session":null,"data":{}};
+const normalizeDb=()=>{
+db.users=db.users||[];
+db.data=db.data||{};
+db.users.forEach(u=>{
+u.photo=u.photo||'';
+u.phone=u.phone||'';
+const d=db.data[u.id];
+if(!d)return;
+d.tuitions=d.tuitions||[];
+d.expenses=d.expenses||[];
+d.incomes=d.incomes||[];
+d.tuitions.forEach(t=>{
+t.attendance=t.attendance||{};
+t.payments=t.payments||{};
+t.travelCosts=t.travelCosts||{};
+t.days=Array.isArray(t.days)?t.days:[];
+t.fee=Number(t.fee)||0;
+t.fare=Number(t.fare)||0;
+t.photo=t.photo||'';
+});
+});
+};
+normalizeDb();
+const save=()=>{
+localStorage.setItem(K,JSON.stringify(db));
+snapshotBackup();
+};
+const snapshotBackup=()=>{
+try{localStorage.setItem(K+'-latest-backup',JSON.stringify(db))}catch(error){console.error('Tuition Hisab backup snapshot could not be saved:',error)}
+};
+snapshotBackup();
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
 const ymOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
@@ -256,7 +307,7 @@ if(!/^01\d{9,12}$/.test(phone))return showErr('Phone must start with 01 and have
 if(pw.length<6)return showErr('Password must be at least 6 characters'),false;
 if(db.users.some(x=>x.email===email))return showErr('This Gmail is already registered'),false;
 const id='u'+Date.now();
-db.users.push({id,name,email,phone,pw:hsh(pw)});
+db.users.push({id,name,email,phone,pw:hsh(pw),photo:''});
 db.data[id]={tuitions:[],expenses:[],incomes:[]};
 db.session=id;save();ui.view='home';render();return false;
 }
@@ -265,17 +316,91 @@ function logout(){db.session=null;save();ui.auth='login';render()}
 function shell(c){
 const u=me();
 const tabs=[['home','🏠 Tuitions','🏠 Home'],['expenses','🧾 Income & expenses','🧾 Money'],['summary','📊 Summary','📊 Summary']];
+const now=new Date(),minYm=ymOf(new Date(now.getFullYear()-4,now.getMonth(),1)),maxYm=ymOf(new Date(now.getFullYear()+1,now.getMonth(),1));
+const initial=u.name?u.name.trim()[0].toUpperCase():'?';
 return `<div class="top"><div class="wrap">
 <div class="brand"><div class="logo">📒</div>Tuition Hisab</div>
-<div class="usr"><span>👋 ${esc(u.name)}</span><button class="btn ghost sm" onclick="installApp()"><span class="install-full">Install App</span><span class="install-compact">Install</span></button><button class="btn ghost sm" onclick="logout()">Logout</button></div>
+<div class="usr"><button type="button" class="profile-chip" onclick="profileForm()" aria-label="Edit profile">
+${u.photo?`<img class="profile-photo" src="${u.photo}" alt="Profile">`:`<span class="profile-photo">${esc(initial)}</span>`}
+<span class="profile-copy"><b>${esc(u.name)}</b><span>${esc(u.phone)}</span></span></button><button class="btn ghost sm" onclick="installApp()"><span class="install-full">Install App</span><span class="install-compact">Install</span></button><button class="btn ghost sm" onclick="logout()">Logout</button></div>
 </div></div>
 <div class="wrap main">
 <div class="bar"><div class="tabs">${tabs.map(t=>`<button class="tab ${ui.view===t[0]||(ui.view==='tuition'&&t[0]==='home')?'on':''}" onclick="go('${t[0]}')"><span class="tab-wide">${t[1]}</span><span class="tab-short">${t[2]}</span></button>`).join('')}</div>
-<input class="mon" type="month" value="${ui.month}" onchange="setMonth(this.value)"></div>
+<input class="mon" type="month" min="${minYm}" max="${maxYm}" value="${ui.month}" onchange="setMonth(this.value)"></div>
 ${c}</div>`;
 }
 function go(v){ui.view=v;render()}
 function setMonth(v){if(v){ui.month=v;render()}}
+
+function profileForm(){
+const u=me();
+ui.profilePhoto=u.photo||'';
+$('#md').innerHTML=`<h2>Edit profile</h2>
+<form onsubmit="return saveProfile(event)">
+<div style="display:flex;gap:14px;align-items:center;margin-bottom:6px">
+<div id="profilePv" class="av">${u.photo?`<img class="av" src="${u.photo}">`:'👤'}</div>
+<div style="flex:1"><label style="margin-top:0">Profile photo</label><input type="file" accept="image/*" onchange="pickProfilePhoto(this)"></div></div>
+<label>Full name</label><input id="pname" value="${esc(u.name)}" required>
+<label>Phone number</label><input id="pphone" type="tel" inputmode="numeric" value="${esc(u.phone)}" required>
+<div class="err" id="profileErr"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
+<button type="button" class="btn light" onclick="exportBackup()">Export backup</button>
+<button type="button" class="btn light" onclick="$('#backupFile').click()">Import backup</button>
+</div>
+<input id="backupFile" type="file" accept="application/json,.json" style="display:none" onchange="importBackup(this)">
+<div style="display:flex;gap:10px;margin-top:16px"><button type="button" class="btn light" style="flex:1" onclick="closeM()">Cancel</button><button class="btn" style="flex:1">Save profile</button></div>
+</form>`;
+$('#ov').classList.add('on');
+}
+function exportBackup(){
+const stamp=new Date().toISOString().slice(0,10);
+const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;a.download=`tuition-hisab-backup-${stamp}.json`;a.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function importBackup(inp){
+const file=inp.files&&inp.files[0];
+if(!file)return;
+const reader=new FileReader();
+reader.onload=()=>{
+try{
+const incoming=JSON.parse(String(reader.result||''));
+if(!Array.isArray(incoming.users)||typeof incoming.data!=='object'||incoming.data===null)throw new Error('Invalid backup');
+if(!confirm('Import this backup? It will replace the data currently stored in this browser/app.'))return;
+db=incoming;
+normalizeDb();
+save();
+closeM();
+render();
+alert('Backup imported successfully.');
+}catch(error){
+console.error('Tuition Hisab backup import failed:',error);
+alert('This backup file is not valid.');
+}
+};
+reader.readAsText(file);
+}
+function pickProfilePhoto(inp){
+const f=inp.files[0];if(!f)return;
+const r=new FileReader();
+r.onload=()=>{const im=new Image();im.onload=()=>{
+const c=document.createElement('canvas'),s=Math.min(1,420/Math.max(im.width,im.height));
+c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
+c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ui.profilePhoto=c.toDataURL('image/jpeg',.82);
+$('#profilePv').innerHTML=`<img class="av" src="${ui.profilePhoto}">`;
+};im.src=r.result};
+r.readAsDataURL(f);
+}
+function saveProfile(ev){
+ev.preventDefault();
+const u=me(),name=$('#pname').value.trim(),phone=$('#pphone').value.trim(),err=$('#profileErr');
+if(!name)return err.textContent='Name is required',err.style.display='block',false;
+if(!/^01\d{9,12}$/.test(phone)){err.textContent='Phone must start with 01 and have at least 11 digits';err.style.display='block';return false}
+u.name=name;u.phone=phone;u.photo=ui.profilePhoto||u.photo||'';save();closeM();render();return false;
+}
 
 function homeView(){
 const d=mine(),t=totals(ui.month);
